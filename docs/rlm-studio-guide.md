@@ -4,11 +4,21 @@ RLM Studio is a web application for experimenting with, tuning, and monitoring R
 
 ## Prerequisites
 
-- Python 3.11+ with `uv`
-- Node.js 22+
+- Python 3.11+
 - At least one LLM provider API key (OpenAI, Anthropic) or a local model (Ollama, LM Studio)
+- For the development stack only: `uv` and Node.js 22+
 
 ## Starting the Application
+
+**Installed package** — one process serves the API and the bundled UI:
+
+```bash
+rlm-studio studio
+```
+
+It opens `http://localhost:8000/studio` in your browser. Pass `--no-browser` to skip that, and `--host` / `--port` to change the bind address.
+
+**From a source checkout** — the development stack, two processes:
 
 ```bash
 # Terminal 1: Backend API
@@ -147,7 +157,7 @@ Global budget limits that apply to all executions:
 | Max Steps | 16 | Maximum RLM loop iterations |
 | Max Tokens | 50,000 | Total token limit across all steps |
 | Max Cost (USD) | $2.00 | Hard cost cap per execution |
-| Max Time (seconds) | 30 | Wall-clock timeout |
+| Max Time (seconds) | 600 | Wall-clock timeout |
 | Max Recursion Depth | 5 | Nested subcall depth limit |
 
 Use budget controls to prevent runaway costs during experimentation. Start with conservative limits and increase as you understand your workload's requirements.
@@ -406,7 +416,15 @@ The fourth mode runs the paper authors' own implementation — [alexzhang13/rlm]
 
 **Recursion depth.** The two projects count depth differently, and Studio translates. Studio counts levels of sub-RLM, so *Max recursion depth* 1 means the root loop may spawn one child that runs its own REPL; the engine instead counts the depth at which a node stops looping and becomes a plain model call, and its root already occupies one level. Studio therefore asks the engine for one more level than you set. Setting 0 is the one case it cannot reproduce faithfully: the engine has no way to refuse sub-calls outright, so they degrade to plain model calls and the run says so in its notes.
 
-**Sandbox.** With the Docker sandbox selected in Settings the engine runs its REPL in a container; with any other sandbox it runs the engine's in-process `local` environment, which is **not isolated** — every such run carries a note saying so in its trace metadata. That environment also redirects this process's output and working directory around every code cell, so Studio runs official slots **one at a time**: a second official cell waits for the first, and reports the engine as busy if the first is still holding the REPL after a quarter of the waiting cell's timeout. Time spent waiting comes off that cell's budget, so a cell that does get through still has most of its timeout to work with. Studio's own in-process cells share the same gate: they wait for an official local run to finish, and the official run waits for any cell already executing. Pick the Docker sandbox to run official cells in parallel.
+**Sandbox.** With the Docker sandbox selected the engine runs its REPL in a container; with any other sandbox it runs the engine's in-process `local` environment, which is **not isolated** — every such run carries a note saying so in its trace metadata. That environment also redirects this process's output and working directory around every code cell, so Studio runs official slots **one at a time**: a second official cell waits for the first, and reports the engine as busy if the first is still holding the REPL after a quarter of the waiting cell's timeout. Time spent waiting comes off that cell's budget, so a cell that does get through still has most of its timeout to work with. Studio's own in-process cells share the same gate: they wait for an official local run to finish, and the official run waits for any cell already executing. Pick the Docker sandbox to run official cells in parallel.
+
+Settings has no sandbox control in v1.0. The sandbox type is part of the app config (`restricted` by default; also `subprocess` and `docker`) and is changed through the API:
+
+```bash
+curl -X PUT http://localhost:8000/api/config \
+  -H 'content-type: application/json' \
+  -d '{"sandbox": {"type": "docker"}}'
+```
 
 The gate runs both ways. Studio cells take its shared side and still run in parallel with each other; the official local run takes its exclusive side. An official cell and an `rlm` cell in the same grid therefore no longer overlap — one waits for the other. Docker and subprocess sandboxes execute outside this process and never take the gate.
 
