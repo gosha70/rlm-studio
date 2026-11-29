@@ -152,21 +152,6 @@ def _execution_rows(result: RunResultDTO) -> list[dict[str, Any]]:
     return [t for t in result.trace if t.get(TRACE_KEY_ROLE) == "execution"]
 
 
-def _run_async(coro):
-    """Run one async test coroutine and leave an event loop for later tests.
-
-    The existing suite uses ``asyncio.get_event_loop().run_until_complete``;
-    ``asyncio.run`` clears that loop, which makes later tests fail when this
-    file shares an xdist worker with them.
-    """
-    loop = asyncio.new_event_loop()
-    try:
-        return loop.run_until_complete(coro)
-    finally:
-        loop.close()
-        asyncio.set_event_loop(asyncio.new_event_loop())
-
-
 class TestBatchedSubcalls:
     def test_runs_concurrently_and_keeps_input_order(self) -> None:
         llm = BatchRoutingLLM(
@@ -290,7 +275,7 @@ class TestBatchedSubcalls:
         sync_result = RunRLMUseCase(
             BatchRoutingLLM(list(script), delay=0.0), FakeSandbox()
         ).execute("doc", "batch them", config)
-        async_result = _run_async(
+        async_result = asyncio.run(
             RunRLMUseCase(BatchRoutingLLM(list(script), delay=0.0), FakeSandbox()).execute_async(
                 "doc", "batch them", config
             )

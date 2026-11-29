@@ -901,9 +901,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         emitter = FakeEventEmitter()
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "question", event_emitter=emitter)
-        )
+        result = asyncio.run(uc.execute_async("content", "question", event_emitter=emitter))
 
         assert result.success is True
         assert result.mode_used == "rlm"
@@ -916,9 +914,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         emitter = FakeEventEmitter()
         uc = RunRLMUseCase(llm, sandbox)
-        asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "q", event_emitter=emitter)
-        )
+        asyncio.run(uc.execute_async("content", "q", event_emitter=emitter))
 
         assert len(emitter.steps) == 1
         assert emitter.steps[0]["role"] == "assistant"
@@ -937,9 +933,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         emitter = FakeEventEmitter()
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "question", event_emitter=emitter)
-        )
+        result = asyncio.run(uc.execute_async("content", "question", event_emitter=emitter))
 
         assert result.success is True
         assert result.answer == "Found it."
@@ -953,9 +947,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=2)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "q", config=config)
-        )
+        result = asyncio.run(uc.execute_async("content", "q", config=config))
 
         assert result.success is True
         assert "⚠️" in result.answer
@@ -967,9 +959,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=20)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "question", config=config)
-        )
+        result = asyncio.run(uc.execute_async("content", "question", config=config))
 
         assert result.success is True
         assert result.answer == filler
@@ -994,7 +984,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=20, stall_limit=3)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             uc.execute_async(
                 content, "Summarize the uploaded documents and find commonalities", config=config
             )
@@ -1025,7 +1015,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=8)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             uc.execute_async(
                 content, "Summarize the uploaded documents and find commonalities", config=config
             )
@@ -1059,7 +1049,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=8, stall_limit=3)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
+        result = asyncio.run(
             uc.execute_async(
                 content, "Summarize the uploaded documents and find commonalities", config=config
             )
@@ -1086,9 +1076,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=1)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("word " * 100, "Summarize", config=config)
-        )
+        result = asyncio.run(uc.execute_async("word " * 100, "Summarize", config=config))
 
         assert result.success is True
         assert result.steps == 2  # main step + synthesis
@@ -1102,9 +1090,7 @@ class TestRunRLMAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=20)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "question", config=config)
-        )
+        result = asyncio.run(uc.execute_async("content", "question", config=config))
 
         assert result.success is False
         assert "⚠️ **Run stopped**" in result.answer
@@ -1243,7 +1229,7 @@ class TestFinalVar:
             uc = RunRLMUseCase(llm, sandbox)
             return await uc.execute_async("content", "query")
 
-        result = asyncio.get_event_loop().run_until_complete(run())
+        result = asyncio.run(run())
         assert result.success is True
         assert result.answer == "async result"
 
@@ -2294,9 +2280,7 @@ class TestRepeatDetectionAsync:
         content = "A" * 1000
         config = RunConfigDTO(mode="rlm", max_steps=10, repeat_limit=3)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async(content, "summarize", config=config)
-        )
+        result = asyncio.run(uc.execute_async(content, "summarize", config=config))
 
         assert result.success is True
         assert result.answer == "Done after exploration."
@@ -2309,9 +2293,7 @@ class TestRepeatDetectionAsync:
         content = "A" * 1000
         config = RunConfigDTO(mode="rlm", max_steps=10, repeat_limit=2)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async(content, "summarize", config=config)
-        )
+        result = asyncio.run(uc.execute_async(content, "summarize", config=config))
 
         assert result.success is True
         assert result.answer == _SYNTH_ANSWER
@@ -2322,9 +2304,7 @@ class TestRepeatDetectionAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=20, repeat_limit=2)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("alpha beta gamma\n" * 50, "q", config=config)
-        )
+        result = asyncio.run(uc.execute_async("alpha beta gamma\n" * 50, "q", config=config))
 
         assert _inspect_rows(result) == 3
         assert _repeat_limit_rows(result) == 1
@@ -2444,9 +2424,7 @@ class TestSoftNudgeAsync:
         sandbox = FakeSandbox()
         config = RunConfigDTO(mode="rlm", max_steps=10, nudge_at_fraction=0.5)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async("content", "question", config=config)
-        )
+        result = asyncio.run(uc.execute_async("content", "question", config=config))
 
         assert result.success is True
         assert result.answer == "answer"
@@ -2548,9 +2526,7 @@ class TestAdaptiveExecLimitAsync:
         )
         config = RunConfigDTO(mode="rlm", max_steps=4)
         uc = RunRLMUseCase(llm, sandbox)
-        result = asyncio.get_event_loop().run_until_complete(
-            uc.execute_async(content, "summarize", config=config)
-        )
+        result = asyncio.run(uc.execute_async(content, "summarize", config=config))
 
         assert result.success is True
         assert result.answer == "summary"
