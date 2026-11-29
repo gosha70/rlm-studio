@@ -13,6 +13,13 @@ concurrency:
 permissions:
   contents: read
 
+# Every uv command in this workflow uses this interpreter, not whatever the
+# runner image ships. The image moved from 3.12 to 3.14, which the project does
+# not declare, and Backend Tests broke without any change here. Wheel Smoke
+# still tests each supported version through its explicit --python matrix.
+env:
+  UV_PYTHON: "3.12"
+
 jobs:
   lint:
     name: Lint & Format
