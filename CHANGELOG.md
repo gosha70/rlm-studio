@@ -386,6 +386,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Security
 
+- `tornado` 6.6 → 6.6.1 — CVE-2026-126347 / GHSA-5cjw-f85j-cv6r. Browsers
+  treat a redirect target that starts with three or more slashes as
+  protocol-relative and `urllib` does not, so the 6.6 fix for the
+  `RedirectHandler` open redirect (CVE-2026-116578, below) was incomplete.
+  Newly failing `pip-audit` on every branch. Nothing in `src/` imports
+  tornado, so there was no reachable path; the floor moves to `>=6.6.1`
+  and `pip-audit` reports no known vulnerabilities again.
 - `pyasn1` 0.6.4 → 0.6.5 and `pypdf` 6.21.3 → 6.21.4 — seven advisories
   published after the 2026-10-30 sweep: CVE-2026-119194/119195/119196/119197
   in `pyasn1`, and CVE-2026-119203 plus two others in `pypdf`. `pyasn1` is
