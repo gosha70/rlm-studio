@@ -391,12 +391,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   treat a redirect target that starts with three or more slashes as
   protocol-relative and `urllib` does not, so the 6.6 fix for the
   `RedirectHandler` open redirect (CVE-2026-116578, below) was incomplete.
-  Checking where the floor came from showed tornado was no longer needed:
-  it was declared only to set a minimum version ("transitive via
-  litellm"), but litellm no longer requires it, nothing else in the lock
-  does, and nothing in `src/` imports it. Every install carried an unused
-  package and its advisories. If a dependency pulls tornado in again,
-  `pip-audit` will report any advisory against it.
+  Checking where the floor came from showed tornado was no longer needed.
+  It was declared only to set a minimum version, commented "transitive via
+  litellm", but litellm has never required it: it came in through
+  `streamlit`, and removing the Streamlit prototype (below) left nothing
+  that does. Nothing in `src/` imports it. Since then every install carried
+  an unused package and its advisories. If a dependency pulls tornado in
+  again, `pip-audit` will report any advisory against it.
 - `pyasn1` 0.6.4 → 0.6.5 and `pypdf` 6.21.3 → 6.21.4 — seven advisories
   published after the 2026-10-30 sweep: CVE-2026-119194/119195/119196/119197
   in `pyasn1`, and CVE-2026-119203 plus two others in `pypdf`. `pyasn1` is
