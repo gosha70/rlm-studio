@@ -198,6 +198,9 @@ def budget_stop_outcome(
     return warning, error
 
 
+_DOCUMENT_INDEX_END = "[END DOCUMENT INDEX]"
+
+
 @dataclass(frozen=True)
 class _AttachedFileSection:
     """Attached-file metadata parsed from the multi-file document index."""
@@ -2425,15 +2428,23 @@ class RunRLMUseCase:
         if not content.startswith("[DOCUMENT INDEX"):
             return {}
 
+        # `[ \t]*`, not `\s*`: `\s` also matches newlines, so under MULTILINE a
+        # long run of blank lines in an uploaded document was rescanned from
+        # every line start (3.4 s for 20,000 blank lines).
         pattern = re.compile(
-            r'^\s*(?P<file_no>\d+)\.\s+"(?P<name>.+?)"\s+\('
+            r'^[ \t]*(?P<file_no>\d+)\.\s+"(?P<name>.+?)"\s+\('
             r"file_start=(?P<file_start>\d+), "
             r"content_start=(?P<content_start>\d+), "
             r"file_end_exclusive=(?P<file_end>\d+)\)$",
             flags=re.MULTILINE,
         )
+        # Entries live in the index block; the documents after it are not index.
+        index_end = content.find(_DOCUMENT_INDEX_END)
+        index_block = (
+            content[: index_end + len(_DOCUMENT_INDEX_END)] if index_end != -1 else content
+        )
         attached_files: dict[int, _AttachedFileSection] = {}
-        for match in pattern.finditer(content):
+        for match in pattern.finditer(index_block):
             file_no = int(match.group("file_no"))
             attached_files[file_no] = _AttachedFileSection(
                 file_no=file_no,

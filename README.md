@@ -24,7 +24,7 @@ It ships as a Python library (`rlmstudio`) plus a web UI, and provides:
 
 - **Three execution modes** — Direct (full context), RAG (retrieval-augmented), and RLM (recursive code generation), selectable per run
 - **Compare matrix** — runs any combination of the modes across N providers in parallel, ranking by cost, latency, TTFT, cache hit rate, or LLM-judge score
-- **Auto mode** — selects Direct or RLM based on content size (< 8K tokens → Direct, ≥ 8K → RLM)
+- **Auto mode (Python and REST API)** — selects Direct or RLM based on content size (< 8K tokens → Direct, ≥ 8K → RLM). The Studio UI does not offer Auto in v1.0; there you pick the mode through the Chat Provider's profile
 - **100+ LLM providers** — via LiteLLM (OpenAI, Anthropic, Ollama, LM Studio, vLLM, and more) — local models are first-class
 - **Persistent telemetry, traces and replay** — every step the model took, what it cost, and how long it waited, across restarts
 - **Budget controls** — cap tokens, cost, steps, and time; failures are classified, not silent
@@ -164,7 +164,7 @@ result = interact(content, query, mode="compare")
 | `rag` | Static corpora, repeated retrieval | Chunk + embed + retrieve top-k, then LLM call with retrieved context |
 | `rlm` | Any size, especially >50K tokens | LLM writes code to navigate content via `peek()`, `grep()`, `chunk()` |
 | `rlm_official` | Benchmarking Studio's loop against the paper authors' | Runs [alexzhang13/rlm](https://github.com/alexzhang13/rlm) (`rlms`) as an engine under Studio's budgets, traces and ranking. Needs `pip install "rlm-studio[interop]"`; UI and REST API only (not the Python client) |
-| `auto` | Mixed / unknown sizes | Selects `direct` (< 8K) or `rlm` (≥ 8K) automatically |
+| `auto` | Mixed / unknown sizes | Selects `direct` (< 8K) or `rlm` (≥ 8K) automatically. Python and REST API only; not offered in the Studio UI |
 | `compare` | Benchmarking | Runs the other modes concurrently, returns metrics for each side by side |
 
 ### Configuration

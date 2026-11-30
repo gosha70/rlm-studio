@@ -147,13 +147,17 @@ class _FileSection:
 
 
 _MULTI_FILE_INDEX_ENTRY_RE = re.compile(
-    r'^\s*(?P<file_no>\d+)\.\s+"(?P<name>.+?)"\s+\('
+    r'^[ \t]*(?P<file_no>\d+)\.\s+"(?P<name>.+?)"\s+\('
     r"file_start=(?P<file_start>\d+), "
     r"content_start=(?P<content_start>\d+), "
     r"file_end_exclusive=(?P<file_end>\d+)\)$",
     flags=re.MULTILINE,
 )
-_SINGLE_FILE_HEADER_RE = re.compile(r"^\[File:\s*(?P<name>.+?)\]\n\n", flags=re.DOTALL)
+# The name starts at the first non-blank character and stays on the header
+# line. `\s*` followed by a dot-all `.+?` let both consume the same run of
+# spaces, so a document starting "[File:" plus many spaces and no closing
+# bracket took quadratic time (CodeQL py/polynomial-redos).
+_SINGLE_FILE_HEADER_RE = re.compile(r"^\[File:[ \t]*(?P<name>\S[^\n]*?)\]\n\n")
 
 
 def _iter_file_sections(content: str) -> list[_FileSection]:

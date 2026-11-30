@@ -7,6 +7,7 @@ import pytest
 
 from rlmstudio.envs import PyReplEnv
 from rlmstudio.tools import PatternTimeoutError, grep, grep_file
+from rlmstudio.tools.content import _iter_file_sections
 
 # Sample content for testing
 SAMPLE_TEXT = """Line 1: Introduction to the document
@@ -309,6 +310,40 @@ class TestFileScopedTools:
         assert "Knowledge Graphs Applied" in result["stdout"]
         assert "brief contents" in result["stdout"].lower()
         assert "Knowledge graphs and LLMs" in result["stdout"]
+
+
+class TestSingleFileHeader:
+    """The ``[File: name]`` header that chat puts in front of one uploaded file."""
+
+    @pytest.mark.parametrize(
+        ("header", "name"),
+        [
+            ("[File: a.md]", "a.md"),
+            ("[File:a.md]", "a.md"),
+            ("[File:   my report [v2].pdf]", "my report [v2].pdf"),
+        ],
+    )
+    def test_header_name_and_body_offset(self, header: str, name: str):
+        content = f"{header}\n\nbody text"
+
+        sections = _iter_file_sections(content)
+
+        assert [(s.file_no, s.name) for s in sections] == [(1, name)]
+        assert content[sections[0].content_start :] == "body text"
+
+    def test_text_without_the_blank_line_is_not_a_header(self):
+        sections = _iter_file_sections("[File: a.md]\nno blank line")
+
+        assert [(s.name, s.content_start) for s in sections] == [("document", 0)]
+
+    def test_unclosed_header_with_a_long_run_of_spaces_is_fast(self):
+        content = "[File:" + " " * 200_000
+
+        start = time.monotonic()
+        sections = _iter_file_sections(content)
+
+        assert time.monotonic() - start < 2.0
+        assert sections[0].name == "document"
 
 
 class TestSelectTool:
