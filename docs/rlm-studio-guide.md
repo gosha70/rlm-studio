@@ -426,6 +426,12 @@ curl -X PUT http://localhost:8000/api/config \
   -d '{"sandbox": {"type": "docker"}}'
 ```
 
+The `docker` type needs the `rlm-studio-sandbox` image on the machine. Build it once from a checkout:
+
+```bash
+docker build -t rlm-studio-sandbox -f docker/Dockerfile.sandbox docker/
+```
+
 The gate runs both ways. Studio cells take its shared side and still run in parallel with each other; the official local run takes its exclusive side. An official cell and an `rlm` cell in the same grid therefore no longer overlap — one waits for the other. Docker and subprocess sandboxes execute outside this process and never take the gate.
 
 One consequence is worth knowing before you use the in-process path on a shared server. Studio can stop *waiting* for a REPL execution that never returns, but it cannot stop the execution itself — the engine runs model-written code inside the server process. Code that truly never finishes therefore keeps the server's output redirected and its working directory moved; every later official run reports the engine as busy, and Studio's own in-process cells wait behind it, until the server restarts. Docker is the answer if that matters: the container owns the runaway code, and nothing in the server is affected.
