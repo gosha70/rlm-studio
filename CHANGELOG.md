@@ -386,6 +386,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Security
 
+- Two regular expressions that run on uploaded document text took quadratic
+  time on crafted input. The single-file `[File: name]` header pattern in
+  `tools/content.py` (CodeQL `py/polynomial-redos`, high) took 1.4 s on a
+  document starting `[File:` plus 20,000 spaces. The multi-file index
+  pattern in `RunRLMUseCase._extract_attached_files`, which CodeQL did not
+  flag, took 2.2 s on 20,000 blank lines and ran on the request path. Both
+  are now linear (under 1 ms on the same inputs), and the index parser
+  reads only the index block, so a line in a document that looks like an
+  index entry is no longer read as one.
 - `tornado` removed from the dependencies. CVE-2026-126347 /
   GHSA-5cjw-f85j-cv6r newly failed `pip-audit` on every branch: browsers
   treat a redirect target that starts with three or more slashes as
