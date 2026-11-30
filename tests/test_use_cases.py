@@ -743,6 +743,17 @@ class TestRunRLMHelpers:
         assert time.monotonic() - start < 2.0
         assert sorted(files) == [1, 2]
 
+    def test_extract_attached_files_is_fast_without_the_end_marker(self):
+        # No end marker means the whole content is scanned, so this one
+        # depends on the pattern itself and not on the index-block slice.
+        content = self._INDEX.replace("\n[END DOCUMENT INDEX]", "") + "\n" * 200_000 + "end"
+
+        start = time.monotonic()
+        files = RunRLMUseCase._extract_attached_files(content)
+
+        assert time.monotonic() - start < 2.0
+        assert sorted(files) == [1, 2]
+
     def test_extract_code_python_block(self):
         text = "Here is code:\n```python\nprint(42)\n```\nDone."
         assert RunRLMUseCase._extract_code(text) == "print(42)"
