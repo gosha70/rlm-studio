@@ -147,7 +147,7 @@ class _FileSection:
 
 
 _MULTI_FILE_INDEX_ENTRY_RE = re.compile(
-    r'^\s*(?P<file_no>\d+)\.\s+"(?P<name>.+?)"\s+\('
+    r'^[ \t]*(?P<file_no>\d+)\.\s+"(?P<name>.+?)"\s+\('
     r"file_start=(?P<file_start>\d+), "
     r"content_start=(?P<content_start>\d+), "
     r"file_end_exclusive=(?P<file_end>\d+)\)$",

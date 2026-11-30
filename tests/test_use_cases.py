@@ -5,6 +5,7 @@ sandbox execution is needed. This validates orchestration logic only.
 """
 
 import asyncio
+import time
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
@@ -709,6 +710,38 @@ class TestRunRLMHelpers:
 
     def test_extract_final_none_when_absent(self):
         assert RunRLMUseCase._extract_final("No final here") is None
+
+    _INDEX = (
+        "[DOCUMENT INDEX — 2 files attached]\n"
+        "Read this index first with peek(0, 1200).\n"
+        '  1. "a.md" (file_start=300, content_start=320, file_end_exclusive=900)\n'
+        '  2. "my report [v2].pdf" (file_start=900, content_start=930, file_end_exclusive=1500)\n'
+        "[END DOCUMENT INDEX]"
+    )
+
+    def test_extract_attached_files_reads_the_index(self):
+        files = RunRLMUseCase._extract_attached_files(self._INDEX + "\n\nbody")
+
+        assert {n: (f.name, f.content_start) for n, f in files.items()} == {
+            1: ("a.md", 320),
+            2: ("my report [v2].pdf", 930),
+        }
+
+    def test_extract_attached_files_ignores_index_lookalikes_in_the_documents(self):
+        lookalike = '\n  9. "fake" (file_start=1, content_start=2, file_end_exclusive=3)\n'
+
+        files = RunRLMUseCase._extract_attached_files(self._INDEX + lookalike)
+
+        assert sorted(files) == [1, 2]
+
+    def test_extract_attached_files_is_fast_on_many_blank_lines(self):
+        content = self._INDEX + "\n" * 200_000 + "end"
+
+        start = time.monotonic()
+        files = RunRLMUseCase._extract_attached_files(content)
+
+        assert time.monotonic() - start < 2.0
+        assert sorted(files) == [1, 2]
 
     def test_extract_code_python_block(self):
         text = "Here is code:\n```python\nprint(42)\n```\nDone."
