@@ -523,6 +523,49 @@ class TestCompactionLoop:
         assert "step 3" in result.answer
         assert len(_compaction_rows(result)) == 1
 
+    @pytest.mark.parametrize("overflow_times", [1, 2])
+    def test_async_overflow_matches_sync(self, overflow_times: int) -> None:
+        """AC-5 on ``execute_async``: one overflow retries, two fall back."""
+        script = [
+            _inspect("peek", start=0, end=20),
+            _inspect("peek", start=20, end=40),
+            _final("after retry"),
+        ]
+        config = RunConfigDTO(mode="rlm", max_steps=5, compaction_keep_last=1)
+
+        def _llm() -> CompactableLLM:
+            return CompactableLLM(
+                list(script),
+                context_window=1_000_000,
+                overflow_at=2,
+                overflow_times=overflow_times,
+            )
+
+        sync_result = RunRLMUseCase(_llm(), FakeSandbox()).execute(BIG_CONTENT, "q", config)
+        emitter = RecordingEmitter()
+        async_result = asyncio.run(
+            RunRLMUseCase(_llm(), FakeSandbox()).execute_async(
+                BIG_CONTENT, "q", config, event_emitter=emitter
+            )
+        )
+
+        assert async_result.success
+        assert async_result.answer == sync_result.answer
+        assert async_result.steps == sync_result.steps
+        assert _semantic(async_result.trace) == _semantic(sync_result.trace)
+        rows = _compaction_rows(async_result)
+        assert len(rows) == 1
+        assert rows[0][TRACE_KEY_COMPACTION_REASON] == "overflow_retry"
+        assert rows[0][TRACE_KEY_IDS_STUBBED] == ["r1"]
+        emitted = [s for s in emitter.steps if s.get(TRACE_KEY_ROLE) == TRACE_ROLE_COMPACTION]
+        assert len(emitted) == 1
+        if overflow_times == 1:
+            assert async_result.answer == "after retry"
+            assert async_result.steps == 3
+        else:
+            assert "Context window exceeded" in async_result.answer
+            assert "step 3" in async_result.answer
+
     def test_async_emits_compaction_on_step_and_matches_sync(self) -> None:
         script = [
             _inspect("peek", start=0, end=20),
