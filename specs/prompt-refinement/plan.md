@@ -63,7 +63,7 @@ code. File and line references were verified on 2026-11-03 against
 
 ## 2. Holdout cases (proposed, deterministic-only, offline)
 
-Tag these six with `holdout` in `benchmarks/longdoc-v1.yaml`. All are
+Tag these seven with `holdout` in `benchmarks/longdoc-v1.yaml`. All are
 synthetic or repo-docs, so they materialise without `--fetch`, and all have
 an `expected_answer`, so the gate needs no judge.
 
@@ -73,11 +73,14 @@ an `expected_answer`, so the gate needs no judge.
 | `synthetic-5k-needle` | small | needle |
 | `synthetic-5k-refusal` | small | refusal |
 | `synthetic-50k-needle` | medium | needle |
+| `synthetic-50k-aggregation` | medium | aggregation (count derived from the text) |
 | `synthetic-50k-refusal` | medium | refusal |
 | `synthetic-150k-needle` | large | needle |
 
 Owner may swap cases after the re-baseline; the tag is the only coupling.
-Default evaluation: 6 cases × 2 reps × 2 arms = 24 RLM runs.
+O2 (2026-12-01, issue #120) kept the original six and added
+`synthetic-50k-aggregation`, so the default set covers counting.
+Default evaluation: 7 cases × 2 reps × 2 arms = 28 RLM runs.
 
 ## 3. Changes by layer
 
