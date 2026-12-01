@@ -166,6 +166,28 @@ class TestGrepTool:
         assert result["exception"] is None
         assert "No matches found" in result["stdout"]
 
+    def test_literal_miss_on_regex_pattern_says_to_use_regex(self):
+        """A literal search for a regex-shaped pattern points at use_regex.
+
+        gpt-4o-mini wrote ``\\bchunked\\b`` without ``use_regex`` and reported 0
+        for a word that occurs 59 times (longdoc-v1 baseline, 2026-12-01).
+        """
+        text = "chunked transfer\nnot chunked here\n"
+        result = grep(text, r"\bchunked\b")
+        assert "No matches found for the literal text: \\bchunked\\b" in result
+        assert "If you meant a regular expression, pass use_regex=true." in result
+        assert "Found 2 match(es)" in grep(text, r"\bchunked\b", use_regex=True)
+
+    def test_literal_miss_on_plain_pattern_has_no_hint(self):
+        """A plain miss shows the pattern as written, unescaped, with no hint."""
+        result = grep("alpha\n", "INC-4471 v2.0")
+        assert result == "No matches found for pattern: INC-4471 v2.0"
+
+    def test_regex_miss_has_no_hint(self):
+        """A regex-mode miss does not suggest regex mode."""
+        result = grep("alpha\n", r"\bbeta\b", use_regex=True)
+        assert result == "No matches found for pattern: \\bbeta\\b"
+
     def test_grep_with_context(self):
         """Test grep with context lines."""
         env = PyReplEnv()
