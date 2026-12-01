@@ -1,4 +1,4 @@
-"""Unified high-level API for RLMKit.
+"""Unified high-level API for RLM Studio.
 
 Provides ``interact()`` and ``complete()`` as the main programmatic entry
 points, plus async variants ``interact_async()`` and ``complete_async()``.
@@ -590,7 +590,7 @@ def interact(
 ) -> InteractResult:
     """Interact with content using an LLM through Direct, RLM, or Compare mode.
 
-    This is the main entry point for RLMKit.  It handles provider
+    This is the main entry point for RLM Studio.  It handles provider
     resolution, mode selection, and use-case dispatch.
 
     Args:

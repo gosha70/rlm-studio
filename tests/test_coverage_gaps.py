@@ -162,7 +162,7 @@ class TestUIUtils:
     def test_constants_accessible(self) -> None:
         from rlmstudio.ui.utils import APP_TITLE, COLORS, EXECUTION_MODES
 
-        assert APP_TITLE == "RLMKit Chat Studio"
+        assert APP_TITLE == "RLM Studio"
         assert "rlm" in COLORS
         assert "compare" in EXECUTION_MODES
 

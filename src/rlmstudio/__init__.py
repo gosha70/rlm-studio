@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """
-RLMKit: Recursive Language Model Toolkit
+RLM Studio: Recursive Language Model Toolkit
 
 A toolkit for building LLM-based systems that can handle arbitrarily large contexts
 through code generation and recursive exploration.

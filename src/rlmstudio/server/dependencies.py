@@ -528,7 +528,7 @@ class AppState:
         self._connection_test_thread = threading.Thread(
             target=self._connection_test_loop,
             args=(stop_event,),
-            name="rlmkit-connection-test",
+            name="rlm-studio-connection-test",
             daemon=True,
         )
         self._connection_test_thread.start()
@@ -604,7 +604,7 @@ class AppState:
         self._startup_probe_thread = threading.Thread(
             target=self._run_startup_probe,
             args=(delay, stop_event),
-            name="rlmkit-startup-probe",
+            name="rlm-studio-startup-probe",
             daemon=True,
         )
         self._startup_probe_thread.start()
@@ -775,7 +775,7 @@ class AppState:
         # Step 2: probe in parallel OUTSIDE the lock
         results: dict[str, ProviderTestResult] = {}
         with ThreadPoolExecutor(
-            max_workers=self._CYCLE_MAX_WORKERS, thread_name_prefix="rlmkit-probe"
+            max_workers=self._CYCLE_MAX_WORKERS, thread_name_prefix="rlm-studio-probe"
         ) as pool:
             futures = {
                 pool.submit(self._safe_test, provider_snapshot[pid]): pid

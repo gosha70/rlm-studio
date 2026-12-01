@@ -1,4 +1,4 @@
-"""Public exception types for the RLMKit API.
+"""Public exception types for the RLM Studio API.
 
 These wrap domain exceptions into a stable public API surface.
 """
@@ -13,7 +13,7 @@ from rlmstudio.domain.exceptions import (
 
 
 class RLMKitError(Exception):
-    """Base exception for all public RLMKit errors."""
+    """Base exception for all public RLM Studio errors."""
 
 
 class ProviderError(RLMKitError):

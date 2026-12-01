@@ -5,7 +5,7 @@ from typing import Any  # noqa: F401 — re-exported
 from rlmstudio.application.sandbox_vars import MODE_DIRECT, MODE_RLM
 
 # Constants for UI
-APP_TITLE = "RLMKit Chat Studio"
+APP_TITLE = "RLM Studio"
 APP_DESCRIPTION = "Interactive chat comparing RLM with Direct LLM"
 APP_VERSION = "2.0.0"
 

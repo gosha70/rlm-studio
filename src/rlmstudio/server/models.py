@@ -1,4 +1,4 @@
-"""Pydantic v2 request/response models for the RLMKit API."""
+"""Pydantic v2 request/response models for the RLM Studio API."""
 
 from __future__ import annotations
 

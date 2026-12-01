@@ -1,1 +1,1 @@
-"""RLMKit FastAPI server package."""
+"""RLM Studio FastAPI server package."""

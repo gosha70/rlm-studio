@@ -1,11 +1,11 @@
 # Copyright (c) 2026 EGOGE
 # SPDX-License-Identifier: Apache-2.0
 
-"""This is a core exceptions thrown in RLMKit."""
+"""This is a core exceptions thrown in RLM Studio."""
 
 
 class RLMError(Exception):
-    """Base exception for RLMKit."""
+    """Base exception for RLM Studio."""
 
 
 class BudgetExceeded(RLMError):  # noqa: N818

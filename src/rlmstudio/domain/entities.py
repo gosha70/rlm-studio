@@ -1,4 +1,4 @@
-"""Domain entities: core business objects for RLMKit.
+"""Domain entities: core business objects for RLM Studio.
 
 All entities are plain Python dataclasses with NO external dependencies.
 They represent the fundamental concepts of the RLM paradigm.
