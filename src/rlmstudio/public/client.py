@@ -1,4 +1,4 @@
-"""RLMKit client: high-level entry point using Clean Architecture internals.
+"""RLM Studio client: high-level entry point using Clean Architecture internals.
 
 This client provides the same functionality as the existing ``rlmstudio.interact()``
 and ``rlmstudio.complete()`` but is backed by the new layered architecture.
@@ -28,7 +28,7 @@ from .types import PublicRunResult
 
 
 class RLMKitClient:
-    """High-level client for RLMKit using Clean Architecture.
+    """High-level client for RLM Studio using Clean Architecture.
 
     This is the recommended entry point for programmatic usage.
     It wires up the correct infrastructure adapters and delegates

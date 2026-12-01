@@ -1,7 +1,7 @@
 # Copyright (c) 2026 EGOGE
 # SPDX-License-Identifier: Apache-2.0
 
-"""Configuration management for RLMKit."""
+"""Configuration management for RLM Studio."""
 
 import json
 from dataclasses import dataclass, field
@@ -355,7 +355,7 @@ class MonitoringConfig:
 
 
 class RLMConfig:
-    """Main RLMKit configuration."""
+    """Main RLM Studio configuration."""
 
     # Default config file locations (in priority order)
     CONFIG_SEARCH_PATHS = [
@@ -376,7 +376,7 @@ class RLMConfig:
         llm: LLMConfig | None = None,
     ):
         """
-        Initialize RLMKit configuration.
+        Initialize RLM Studio configuration.
 
         Args:
             security: Security configuration

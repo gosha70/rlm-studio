@@ -1110,7 +1110,7 @@ def _group_steps_into_iterations(
     run_created_at: float,
     final_answer: str,
 ) -> list[dict[str, Any]]:
-    """Group flat RLMKit steps into upstream-visualizer iterations.
+    """Group flat RLM Studio steps into upstream-visualizer iterations.
 
     Our step model stores one row per action (``inspect`` / ``subcall`` /
     ``final`` / ``error``).  The upstream visualizer groups execution

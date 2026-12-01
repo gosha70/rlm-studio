@@ -7,7 +7,7 @@ or infrastructure concerns.
 
 
 class DomainError(Exception):
-    """Base exception for all domain-level errors in RLMKit."""
+    """Base exception for all domain-level errors in RLM Studio."""
 
 
 class BudgetExceededError(DomainError):

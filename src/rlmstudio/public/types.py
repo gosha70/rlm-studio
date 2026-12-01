@@ -1,4 +1,4 @@
-"""Public type definitions for the RLMKit API.
+"""Public type definitions for the RLM Studio API.
 
 These provide stable, user-facing types that shield callers from
 internal implementation changes.

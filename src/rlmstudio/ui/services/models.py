@@ -1,7 +1,7 @@
 # Copyright (c) 2026 EGOGE
 # SPDX-License-Identifier: Apache-2.0
 """
-Data models for RLMKit UI - Chat messages, metrics, responses.
+Data models for RLM Studio UI - Chat messages, metrics, responses.
 """
 
 from __future__ import annotations

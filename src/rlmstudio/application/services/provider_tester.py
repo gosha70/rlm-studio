@@ -287,7 +287,7 @@ def test_provider(
         try:
             import litellm
         except ImportError as exc:
-            # Should never happen in a configured RLMKit install, but do not
+            # Should never happen in a configured RLM Studio install, but do not
             # let it crash the caller.
             tested_at = datetime.now(timezone.utc)
             logger.error("litellm import failed: %s", exc)

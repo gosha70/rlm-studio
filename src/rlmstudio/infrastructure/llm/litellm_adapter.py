@@ -1,6 +1,6 @@
 """LiteLLM adapter: unified provider supporting 100+ models via LiteLLM.
 
-This is the primary LLM adapter for RLMKit, providing access to OpenAI,
+This is the primary LLM adapter for RLM Studio, providing access to OpenAI,
 Anthropic, Google, Cohere, Azure, Bedrock, Ollama, and many more providers
 through a single interface.
 

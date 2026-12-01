@@ -5,8 +5,7 @@ Cohere, Bedrock, etc.) with a single unified interface. Uses the same
 litellm dependency already required by rlmstudio's LLM adapter.
 
 This is the lightweight embedding implementation for RAG mode. It will be
-superseded by rag-core's embedder once rag-kit reaches v0.1.0
-(see doc_internal/plans/rag-kit-B-rlmkit-adoption.md).
+superseded by rag-core's embedder once rag-kit reaches v0.1.0.
 """
 
 from __future__ import annotations
