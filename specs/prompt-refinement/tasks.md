@@ -98,6 +98,6 @@ only to keep the codebase conventions or ship the feature.
 
 ## Owner tasks (human)
 
-- [ ] O1 Re-baseline `longdoc-v1` on the post-#77 loop before trusting evaluation numbers.
-- [ ] O2 Confirm or swap the six holdout cases after O1. O1 and O2 are tracked in #120 (assigned to the owner) so they stay open after #78 closes.
+- [x] O1 Re-baseline `longdoc-v1` on the post-#77 loop before trusting evaluation numbers. Done 2026-12-02 at master `08ffb3b`: all 14 cases, `rlm` engine, 3 reps, temperature 0, `openai/gpt-4o-mini` with the same model as judge. 24/36 deterministic passes, 0 failed or timed out, $0.083. Results in `benchmarks/results/2026-12-02/`; the 2026-12-01 run (12 cases, before the #133 grep hint) is kept in `benchmarks/results/2026-12-01/` as the earlier reference.
+- [x] O2 Confirm or swap the six holdout cases after O1. O1 and O2 are tracked in #120 (assigned to the owner) so they stay open after #78 closes. Done 2026-12-02: all six kept and `synthetic-50k-aggregation` added, so the set covers counting. In O1 every holdout case gave the same result on all 3 reps: `docs-operations-needle` 0/3 (the model answers without reading the document), the other six 3/3.
 - [x] O3 Confirm this minimal plan before Phase A starts. Confirmed 2026-11-03, recorded in #78.
