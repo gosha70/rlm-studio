@@ -158,6 +158,8 @@ _MULTI_FILE_INDEX_ENTRY_RE = re.compile(
 # spaces, so a document starting "[File:" plus many spaces and no closing
 # bracket took quadratic time (CodeQL py/polynomial-redos).
 _SINGLE_FILE_HEADER_RE = re.compile(r"^\[File:[ \t]*(?P<name>\S[^\n]*?)\]\n\n")
+# Characters that mark a grep pattern as written for regex mode.
+_REGEX_SYNTAX_RE = re.compile(r"[\\|()\[\]*+?^$]")
 
 
 def _iter_file_sections(content: str) -> list[_FileSection]:
@@ -383,6 +385,7 @@ def grep(
         >>> grep(P, "warning", context_lines=5, ignore_case=True)
     """
     lines = content.splitlines(keepends=True)
+    requested = pattern
 
     # Prepare pattern
     if not use_regex:
@@ -404,7 +407,17 @@ def grep(
         char_offset += len(line)
 
     if not matches:
-        return f"No matches found for pattern: {pattern}"
+        if not use_regex and _REGEX_SYNTAX_RE.search(requested):
+            # A literal search for a pattern written as a regex (e.g. \bword\b)
+            # finds nothing, and a model would otherwise report a count of 0.
+            # The characters are also common in plain text ("C++", "$100"), so
+            # the hint is conditional.
+            return (
+                f"No matches found for the literal text: {requested}\n"
+                "The pattern was searched as plain text (use_regex is false). "
+                "If you meant a regular expression, pass use_regex=true."
+            )
+        return f"No matches found for pattern: {requested}"
 
     # Build output with context
     result_lines: list[str] = []
