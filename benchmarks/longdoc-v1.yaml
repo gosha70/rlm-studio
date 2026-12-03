@@ -151,7 +151,7 @@ cases:
     min_tokens: 50000
     category: aggregation
     difficulty: hard
-    tags: [medium, synthetic]
+    tags: [medium, synthetic, holdout]
     query: "How many times does the document mention incident INC-4471? Answer with the number."
     expected:
       count_word: "INC-4471"

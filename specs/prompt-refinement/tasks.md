@@ -78,7 +78,7 @@ only to keep the codebase conventions or ship the feature.
 - C3: an arm passes only if its outcome is usable and its answer matches, and the judge scores only usable answers, the same rules as `rlm-studio bench`.
 - C4: the evaluation Chat Provider defaults to the proposal's and must use this profile (400 otherwise); the judge defaults to the configured judge Chat Provider, and none runs when neither is set.
 - C4: the dataset path is `RLM_STUDIO_REFINEMENT_DATASET`, else the checkout's `benchmarks/longdoc-v1.yaml`; known gap added to spec §6.
-- C1: the six holdout cases are provisional until owner task O2.
+- C1: the six holdout cases were provisional until owner task O2, which kept them and added `synthetic-50k-aggregation` (seven in all).
 - C3 (review fix): an arm whose run has `failure_kind` set (auth, model unavailable, connection, request timeout, rate limit) is a missing arm with a reason naming the kind and run id, so the evaluation is incomplete instead of scoring a provider failure as a wrong answer. A provider request timeout counts too, so a slow local model on the large case can leave an evaluation incomplete.
 - C3 (review fix 2): before this, `LiteLLMAdapter._translate_exception` returned request timeouts and connection errors as a plain `RuntimeError`, so their runs had `failure_kind = None` and were still scored as wrong answers. The adapter now raises `ProviderFailureError` with the `timeout` / `connection` kind and the exact same message, so the use cases' `TIMEOUT_ERROR_PREFIX` checks are unchanged. Side effect outside #78: Chat results for these failures now carry `failure_kind` too (the frontend already types both values; no component reads them yet). An RLM run that exhausts its own `max_time_seconds` raises nothing at the adapter, keeps `failure_kind = None`, and stays a scored outcome (tested).
 - D1-D3: decisions live in `server/refinement_decisions.py` as synchronous functions holding `_config_lock` from the status check through the decision write; the routes run them with `asyncio.to_thread` so a held lock never blocks the event loop. Errors carry their HTTP status (400 / 404 / 409 / 500).
@@ -98,6 +98,6 @@ only to keep the codebase conventions or ship the feature.
 
 ## Owner tasks (human)
 
-- [ ] O1 Re-baseline `longdoc-v1` on the post-#77 loop before trusting evaluation numbers.
-- [ ] O2 Confirm or swap the six holdout cases after O1. O1 and O2 are tracked in #120 (assigned to the owner) so they stay open after #78 closes.
+- [x] O1 Re-baseline `longdoc-v1` on the post-#77 loop before trusting evaluation numbers. Done 2026-12-02 at master `08ffb3b`: all 14 cases, `rlm` engine, 3 reps, temperature 0, `openai/gpt-4o-mini` with the same model as judge. 24/36 deterministic passes, 0 failed or timed out, $0.083. Results in `benchmarks/results/2026-12-02/`; the 2026-12-01 run (12 cases, before the #133 grep hint) is kept in `benchmarks/results/2026-12-01/` as the earlier reference.
+- [x] O2 Confirm or swap the six holdout cases after O1. O1 and O2 are tracked in #120 (assigned to the owner) so they stay open after #78 closes. Done 2026-12-02: all six kept and `synthetic-50k-aggregation` added, so the set covers counting. In O1 every holdout case gave the same result on all 3 reps: `docs-operations-needle` 0/3 (the model answers without reading the document), the other six 3/3.
 - [x] O3 Confirm this minimal plan before Phase A starts. Confirmed 2026-11-03, recorded in #78.

@@ -405,6 +405,7 @@ class TestLongdocV1:
         assert sorted(c.id for c in holdout) == [
             "docs-operations-needle",
             "synthetic-150k-needle",
+            "synthetic-50k-aggregation",
             "synthetic-50k-needle",
             "synthetic-50k-refusal",
             "synthetic-5k-needle",

@@ -68,6 +68,7 @@ AGENTS.md
 !/specs/interop-official-rlm/
 !/specs/benchmarks-v1/
 !/specs/rlm-working-state/
+!/specs/prompt-refinement/
 # Public texts fetched by `rlm-studio bench --fetch` (pinned by sha256 in the dataset)
 /benchmarks/corpus/
 /.git-rewrite
