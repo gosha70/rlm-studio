@@ -80,7 +80,17 @@ def pytest_configure(config: pytest.Config) -> None:
     import os
     import tempfile
 
-    os.environ.setdefault("RLM_STUDIO_DIR", tempfile.mkdtemp(prefix="rlm-studio-test-state-"))
+    base = os.environ.setdefault(
+        "RLM_STUDIO_DIR", tempfile.mkdtemp(prefix="rlm-studio-test-state-")
+    )
+    # xdist workers inherit the controller's environment, so without this
+    # every worker would share one state dir and race on files such as
+    # api_keys.json (read-modify-write), losing each other's writes.
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker and os.path.basename(base) != worker:
+        worker_dir = os.path.join(base, worker)
+        os.makedirs(worker_dir, exist_ok=True)
+        os.environ["RLM_STUDIO_DIR"] = worker_dir
     # The one-shot startup probe is on by default in production; the suite
     # must never make real provider calls.  Tests that exercise it set the
     # variable to "1" plus a zero-delay override.
